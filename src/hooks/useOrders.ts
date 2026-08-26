@@ -27,6 +27,10 @@ function generateOrderNumber(): string {
   return result;
 }
 
+function normalizeOrderStatus(status: string): Order['status'] {
+  return status.replace(/\s+/g, '_').toUpperCase() as Order['status'];
+}
+
 function dbOrderToOrder(dbOrder: DbOrder): Order {
   const nameParts = dbOrder.customer_name.split(' ');
   const firstName = nameParts[0] || '';
@@ -50,7 +54,7 @@ function dbOrderToOrder(dbOrder: DbOrder): Order {
       store: '',
     },
     paymentMethod: dbOrder.payment_method as 'avista' | 'financiamento',
-    status: dbOrder.status as 'APROVADO' | 'REPROVADO' | 'EM_ANALISE',
+    status: normalizeOrderStatus(dbOrder.status),
     createdAt: dbOrder.created_at,
   };
 }
