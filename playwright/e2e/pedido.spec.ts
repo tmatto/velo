@@ -1,8 +1,12 @@
 import { test, expect } from '@playwright/test'
-import { generateOrderCode } from '../support/helpers.ts'
-import { OrderLockupPage } from './pages/OrderLockupPage.ts'
 
-test.describe('Consultar Pedido', () => {
+import { generateOrderCode } from '../support/helpers'
+
+import { OrderLockupPage } from '../support/pages/OrderLockupPage'
+
+/// AAA - Arrange, Act, Assert
+
+test.describe('Consulta de Pedido', () => {
 
   test.beforeEach(async ({ page }) => {
     // Arrange
@@ -10,43 +14,84 @@ test.describe('Consultar Pedido', () => {
     await expect(page.getByTestId('hero-section').getByRole('heading')).toContainText('Velô Sprint')
 
     await page.getByRole('link', { name: 'Consultar Pedido' }).click()
-    await expect(page.getByRole('heading', { name: 'Consultar Pedido' })).toBeVisible()
+    await expect(page.getByRole('heading')).toContainText('Consultar Pedido')
   })
 
+  test('deve consultar um pedido aprovado', async ({ page }) => {
 
-
-  test('deve consultar um pedido APROVADO', async ({ page }) => {
-
-    // data teste 
-    //const ORDER_ID = 'VLO-6GTS89'
-    //const STATUS = 'APROVADO'
-
-    // data teste 
+    // Test Data
     const order = {
-      number: 'VLO-6GTS89',
-      status: 'APROVADO',
+      number: 'VLO-6E2J20',
+      status: 'APROVADO' as const,
+      color: 'Lunar White',
+      wheels: 'aero Wheels',
+      customer: {
+        name: 'Fernando Papito',
+        email: 'papito@velo.dev'
+      },
+      payment: 'À Vista'
+    }
+
+    // Act  
+    const orderLockupPage = new OrderLockupPage(page)
+    await orderLockupPage.searchOrder(order.number)
+
+    // Assert
+    await expect(page.getByTestId(`order-result-${order.number}`)).toMatchAriaSnapshot(`
+      - img
+      - paragraph: Pedido
+      - paragraph: ${order.number}
+      - status:
+        - img
+        - text: ${order.status}
+      - img "Velô Sprint"
+      - paragraph: Modelo
+      - paragraph: Velô Sprint
+      - paragraph: Cor
+      - paragraph: ${order.color}
+      - paragraph: Interior
+      - paragraph: cream
+      - paragraph: Rodas
+      - paragraph: ${order.wheels}
+      - heading "Dados do Cliente" [level=4]
+      - paragraph: Nome
+      - paragraph: ${order.customer.name}
+      - paragraph: Email
+      - paragraph: ${order.customer.email}
+      - paragraph: Loja de Retirada
+      - paragraph
+      - paragraph: Data do Pedido
+      - paragraph: /\\d+\\/\\d+\\/\\d+/
+      - heading "Pagamento" [level=4]
+      - paragraph: ${order.payment}
+      - paragraph: /R\\$ \\d+\\.\\d+,\\d+/
+      `);
+
+    // Validação do badge de status encapsulada no Page Object
+    await orderLockupPage.validateStatusBadge(order.status)
+
+  })
+
+  test('deve consultar um pedido reprovado', async ({ page }) => {
+
+    // Test Data
+    const order = {
+      number: 'VLO-0LNFEA',
+      status: 'REPROVADO' as const,
       color: 'Midnight Black',
       wheels: 'sport Wheels',
-      custumer: {
-        name: 'Thiago Matto',
-        email: 'tmatto@dev.com',
+      customer: {
+        name: 'Steve Jobs',
+        email: 'jobs@apple.com'
       },
       payment: 'À Vista'
     }
 
-    // Act
+    // Act  
     const orderLockupPage = new OrderLockupPage(page)
     await orderLockupPage.searchOrder(order.number)
 
     // Assert
-    //const containerPedido = page.getByRole('paragraph')
-    //  .filter({ hasText: /^Pedido$/ })
-    //  .locator('..') // Sobe para o elemento pai (a div que agrupa ambos)
-
-    //await expect(containerPedido).toContainText(ORDER_ID)
-    //await expect(page.getByText(STATUS)).toBeVisible();
-
-
     await expect(page.getByTestId(`order-result-${order.number}`)).toMatchAriaSnapshot(`
       - img
       - paragraph: Pedido
@@ -65,9 +110,9 @@ test.describe('Consultar Pedido', () => {
       - paragraph: ${order.wheels}
       - heading "Dados do Cliente" [level=4]
       - paragraph: Nome
-      - paragraph: ${order.custumer.name}
+      - paragraph: ${order.customer.name}
       - paragraph: Email
-      - paragraph: ${order.custumer.email}
+      - paragraph: ${order.customer.email}
       - paragraph: Loja de Retirada
       - paragraph
       - paragraph: Data do Pedido
@@ -77,93 +122,30 @@ test.describe('Consultar Pedido', () => {
       - paragraph: /R\\$ \\d+\\.\\d+,\\d+/
       `);
 
-    const statusBadge = page.getByRole('status').filter({ hasText: order.status })
-
-    await expect(statusBadge).toHaveClass(/bg-green-100/)
-    await expect(statusBadge).toHaveClass(/text-green-700/)
-
-    const statusIcon = statusBadge.locator('svg')
-    await expect(statusIcon).toHaveClass(/lucide-circle-check/)
+    // Validação do badge de status encapsulada no Page Object
+    await orderLockupPage.validateStatusBadge(order.status)
   })
 
-  test('deve consultar um REPROVADO', async ({ page }) => {
+  test('deve consultar um pedido em analise', async ({ page }) => {
 
-    // data teste 
+    // Test Data
     const order = {
-      number: 'VLO-ILX0TD',
-      status: 'REPROVADO',
-      color: 'Glacier Blue',
+      number: 'VLO-412O06',
+      status: 'EM_ANALISE' as const,
+      color: 'Lunar White',
       wheels: 'aero Wheels',
-      custumer: {
-        name: 'Guilherme Matto',
-        email: 'guimatto@dev.com',
+      customer: {
+        name: 'João da Silva',
+        email: 'joao@velo.dev'
       },
       payment: 'À Vista'
     }
 
-     // Act
-     const orderLockupPage = new OrderLockupPage(page)
-     await orderLockupPage.searchOrder(order.number)
-
-    // Assert
-    await expect(page.getByTestId(`order-result-${order.number}`)).toMatchAriaSnapshot(`
-      - img
-      - paragraph: Pedido
-      - paragraph: ${order.number}
-      - status:
-        - img
-        - text: ${order.status}
-      - img "Velô Sprint"
-      - paragraph: Modelo
-      - paragraph: Velô Sprint
-      - paragraph: Cor
-      - paragraph: ${order.color}
-      - paragraph: Interior
-      - paragraph: cream
-      - paragraph: Rodas
-      - paragraph: ${order.wheels}
-      - heading "Dados do Cliente" [level=4]
-      - paragraph: Nome
-      - paragraph: ${order.custumer.name}
-      - paragraph: Email
-      - paragraph: ${order.custumer.email}
-      - paragraph: Loja de Retirada
-      - paragraph
-      - paragraph: Data do Pedido
-      - paragraph: /\\d+\\/\\d+\\/\\d+/
-      - heading "Pagamento" [level=4]
-      - paragraph: ${order.payment}
-      - paragraph: /R\\$ \\d+\\.\\d+,\\d+/
-      `);
-
-    const statusBadge = page.getByRole('status').filter({ hasText: order.status })
-
-    await expect(statusBadge).toHaveClass(/bg-red-100/)
-    await expect(statusBadge).toHaveClass(/text-red-700/)
-
-    const statusIcon = statusBadge.locator('svg')
-    await expect(statusIcon).toHaveClass(/lucide-circle-x/)
-  })
-
-  test('deve consultar um pedido EM ANALISE', async ({ page }) => {
-
-    // data teste 
-    const order = {
-      number: 'VLO-IGC4R7',
-      status: 'EM ANALISE',
-      color: 'Midnight Black',
-      wheels: 'aero Wheels',
-      custumer: {
-        name: 'Thiago Matto',
-        email: 'thg@velo.com',
-      },
-      payment: 'À Vista'
-    }
-
-    // Act
+    // Act  
     const orderLockupPage = new OrderLockupPage(page)
     await orderLockupPage.searchOrder(order.number)
 
+    // Assert
     await expect(page.getByTestId(`order-result-${order.number}`)).toMatchAriaSnapshot(`
       - img
       - paragraph: Pedido
@@ -182,9 +164,9 @@ test.describe('Consultar Pedido', () => {
       - paragraph: ${order.wheels}
       - heading "Dados do Cliente" [level=4]
       - paragraph: Nome
-      - paragraph: ${order.custumer.name}
+      - paragraph: ${order.customer.name}
       - paragraph: Email
-      - paragraph: ${order.custumer.email}
+      - paragraph: ${order.customer.email}
       - paragraph: Loja de Retirada
       - paragraph
       - paragraph: Data do Pedido
@@ -194,33 +176,23 @@ test.describe('Consultar Pedido', () => {
       - paragraph: /R\\$ \\d+\\.\\d+,\\d+/
       `);
 
-    const statusBadge = page.getByRole('status').filter({ hasText: order.status })
-
-    await expect(statusBadge).toHaveClass(/bg-amber-100/)
-    await expect(statusBadge).toHaveClass(/text-amber-700/)
-
-    const statusIcon = statusBadge.locator('svg')
-    await expect(statusIcon).toHaveClass(/lucide-clock/)
+    // Validação do badge de status encapsulada no Page Object
+    await orderLockupPage.validateStatusBadge(order.status)
   })
 
-  test('deve exibir menssagem de erro ao consultar um pedido INEXISTENTE', async ({ page }) => {
+  test('deve exibir mensagem quando o pedido não é encontrado', async ({ page }) => {
 
-    // data teste 
-    const ORDER_ID = generateOrderCode()
+    const order = generateOrderCode()
 
-    // Act
     const orderLockupPage = new OrderLockupPage(page)
-    await orderLockupPage.searchOrder(ORDER_ID)
+    await orderLockupPage.searchOrder(order)
 
-    // Assert
+
     await expect(page.locator('#root')).toMatchAriaSnapshot(`
-        - img
-        - heading "Pedido não encontrado" [level=3]
-        - paragraph: Verifique o número do pedido e tente novamente
-        `)
+      - img
+      - heading "Pedido não encontrado" [level=3]
+      - paragraph: Verifique o número do pedido e tente novamente
+      `)
+
   })
-
-
-
-
 })
