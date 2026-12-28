@@ -21,13 +21,13 @@ test.describe('Consulta de Pedido', () => {
 
     // Test Data
     const order = {
-      number: 'VLO-6E2J20',
+      number: 'VLO-6GTS89',
       status: 'APROVADO' as const,
-      color: 'Lunar White',
-      wheels: 'aero Wheels',
+      color: 'Midnight Black',
+      wheels: 'sport Wheels',
       customer: {
-        name: 'Fernando Papito',
-        email: 'papito@velo.dev'
+        name: 'Thiago Matto',
+        email: 'tmatto@dev.com'
       },
       payment: 'À Vista'
     }
@@ -76,13 +76,13 @@ test.describe('Consulta de Pedido', () => {
 
     // Test Data
     const order = {
-      number: 'VLO-0LNFEA',
+      number: 'VLO-ILX0TD',
       status: 'REPROVADO' as const,
-      color: 'Midnight Black',
-      wheels: 'sport Wheels',
+      color: 'Glacier Blue',
+      wheels: 'aero Wheels',
       customer: {
-        name: 'Steve Jobs',
-        email: 'jobs@apple.com'
+        name: 'Guilherme Matto',
+        email: 'guimatto@dev.com'
       },
       payment: 'À Vista'
     }
@@ -130,13 +130,13 @@ test.describe('Consulta de Pedido', () => {
 
     // Test Data
     const order = {
-      number: 'VLO-412O06',
+      number: 'VLO-IGC4R7',
       status: 'EM_ANALISE' as const,
-      color: 'Lunar White',
+      color: 'Midnight Black',
       wheels: 'aero Wheels',
       customer: {
-        name: 'João da Silva',
-        email: 'joao@velo.dev'
+        name: 'Thiago Matto',
+        email: 'thg@velo.com'
       },
       payment: 'À Vista'
     }
@@ -152,7 +152,7 @@ test.describe('Consulta de Pedido', () => {
       - paragraph: ${order.number}
       - status:
         - img
-        - text: ${order.status}
+        - text: ${order.status.replace('_', ' ')}
       - img "Velô Sprint"
       - paragraph: Modelo
       - paragraph: Velô Sprint
