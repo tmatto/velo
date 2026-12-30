@@ -1,4 +1,4 @@
-import { test, expect } from '../support/fixtures'
+import { test } from '../support/fixtures'
 
 /// AAA - Arrange, Act, Assert
 
@@ -38,7 +38,7 @@ test.describe('Configuração do Veículo', () => {
     await app.configurator.expectCarImageSrc('/src/assets/glacier-blue-aero-wheels.png')
   })
 
-  test('deve atualizar o preço ao adicionar e remover opcionais e persistir no checkout', async ({ app, page }) => {
+  test('deve atualizar o preço ao adicionar e remover opcionais e persistir no checkout', async ({ app }) => {
     // Arrange
     await app.configurator.expectPrice('R$ 40.000,00')
 
@@ -58,7 +58,7 @@ test.describe('Configuração do Veículo', () => {
     await app.configurator.finishConfigurator()
 
     // Assert
-    await expect(page).toHaveURL(/\/order$/)
-    await expect(page.getByTestId('summary-total-price')).toHaveText('R$ 40.000,00')
+    await app.checkout.expectLoaded()
+    await app.checkout.expectTotalPrice('R$ 40.000,00')
   })
 })
